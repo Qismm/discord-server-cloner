@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Server Cloner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --grad:linear-gradient(135deg,#A855F7,#EC4899);
+  --bg:#080B14;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);--border-p:rgba(168,85,247,0.4);
+  --dim:rgba(255,255,255,0.38);--mid:rgba(255,255,255,0.62);
+  --purple:#A855F7;--purple2:#C084FC;
+}
+html,body{background:var(--bg);color:#fff;font-family:'Inter',sans-serif;line-height:1.5;min-height:100vh;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+body::before{content:'';position:fixed;top:-15%;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(120,40,200,0.22) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(8,11,20,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:13px 32px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.logo img{width:28px;height:28px;border-radius:6px;object-fit:contain;}
+.logo span{font-size:16px;font-weight:800;color:#fff;}
+.nav-right{display:flex;gap:8px;}
+.btn-dc{background:#5865F2;color:#fff;font-size:12px;font-weight:700;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;transition:opacity 0.2s;}
+.btn-dc:hover{opacity:0.85;}
+.btn-back{background:rgba(255,255,255,0.06);color:var(--mid);font-size:12px;font-weight:700;padding:7px 14px;border-radius:7px;border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;transition:all 0.2s;}
+.btn-back:hover{border-color:rgba(255,255,255,0.18);color:#fff;}
+.ic{width:13px;height:13px;fill:currentColor;flex-shrink:0;}
+.btn-tutorial{background:rgba(168,85,247,0.15);color:#C084FC;font-size:12px;font-weight:700;padding:7px 14px;border-radius:7px;border:1px solid rgba(168,85,247,0.35);cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;transition:all 0.2s;}
+.btn-tutorial:hover{background:rgba(168,85,247,0.25);border-color:rgba(168,85,247,0.6);color:#d8b4fe;}
+
+/* Tutorial modal */
+.tut-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;}
+.tut-overlay.open{display:flex;animation:fadeUp 0.2s ease;}
+.tut-modal{background:#0e1221;border:1.5px solid rgba(168,85,247,0.35);border-radius:20px;max-width:480px;width:100%;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(120,40,200,0.3);}
+.tut-head{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tut-head-left{display:flex;align-items:center;gap:10px;}
+.tut-head-icon{width:34px;height:34px;border-radius:10px;background:rgba(168,85,247,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.tut-head h3{font-size:15px;font-weight:800;}
+.tut-head p{font-size:11px;color:var(--dim);margin-top:2px;}
+.tut-close{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--dim);border-radius:7px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:all 0.15s;flex-shrink:0;}
+.tut-close:hover{background:rgba(255,255,255,0.12);color:#fff;}
+.tut-body{padding:16px 20px;overflow:visible;}
+.tut-step{display:flex;gap:14px;margin-bottom:16px;}
+.tut-step:last-child{margin-bottom:0;}
+.tut-step-num{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#A855F7,#EC4899);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.tut-step-body h4{font-size:13px;font-weight:800;margin-bottom:5px;}
+.tut-step-body p{font-size:12px;color:var(--mid);line-height:1.6;}
+.tut-step-body code{background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.25);color:#C084FC;font-family:'JetBrains Mono',monospace;font-size:11px;padding:1px 6px;border-radius:4px;}
+.tut-tip{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:12px 14px;margin-top:18px;font-size:11.5px;color:#fbbf24;line-height:1.6;}
+.tut-tip strong{display:block;margin-bottom:3px;font-size:12px;}
+.tut-foot{padding:12px 20px;border-top:1px solid var(--border);}
+.tut-foot-btn{width:100%;padding:11px;background:linear-gradient(135deg,#A855F7,#EC4899);color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:opacity 0.15s;}
+.tut-foot-btn:hover{opacity:0.88;}
+.tut-quick-help{background:rgba(245,158,11,0.06);border:1.5px solid rgba(245,158,11,0.2);border-left:3px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-top:4px;}
+.tut-qh-title{font-size:11px;font-weight:800;letter-spacing:0.1em;color:#F59E0B;display:flex;align-items:center;gap:6px;margin-bottom:12px;}
+.tut-qh-row{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:var(--mid);margin-bottom:10px;line-height:1.5;}
+.tut-qh-row:last-of-type{margin-bottom:10px;}
+.tut-qh-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.tut-qh-row strong{color:#fff;}
+.tut-qh-tip{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);border-top:1px solid var(--border);padding-top:10px;margin-top:2px;}
+
+/* CLONER SECTION */
+#cloner{position:relative;z-index:1;padding:60px 32px 80px;}
+.cloner-header{text-align:center;margin-bottom:40px;}
+.cloner-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);color:#F59E0B;font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:18px;text-transform:uppercase;letter-spacing:0.06em;}
+.cloner-header h2{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-1.5px;margin-bottom:10px;}
+.cloner-header h2 em{font-style:normal;background:linear-gradient(135deg,#F59E0B,#D97706);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.cloner-header p{font-size:13px;color:var(--dim);max-width:380px;margin:0 auto;}
+
+.cloner-wrap{max-width:600px;margin:0 auto;}
+
+/* Cloner cards */
+.cl-card{background:rgba(255,255,255,0.03);border:1.5px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;}
+.cl-card-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.cl-num{width:26px;height:26px;border-radius:8px;background:rgba(245,158,11,0.18);color:#F59E0B;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cl-title{font-size:15px;font-weight:800;}
+.cl-desc{font-size:11px;color:var(--dim);margin-top:2px;}
+
+/* Fields */
+.cl-field{margin-bottom:18px;}
+.cl-field:last-child{margin-bottom:0;}
+
+
+.cl-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+.cl-icon {
+  width: 1.4em;
+  height: 1.4em;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.cl-input-wrap{position:relative;}
+.cl-input{width:100%;background:rgba(255,255,255,0.04);border:1.5px solid var(--border);border-radius:10px;padding:12px 44px 12px 14px;color:#fff;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:border-color 0.15s,box-shadow 0.15s;}
+.cl-input::placeholder{color:var(--dim);}
+.cl-input:focus{border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,0.12);}
+.cl-input.ok{border-color:#22C55E;}
+.cl-input.err{border-color:#ef4444;}
+.cl-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--dim);font-size:14px;padding:2px;transition:color 0.15s;}
+.cl-eye:hover{color:#fff;}
+.cl-hint{font-size:10px;color:var(--dim);margin-top:5px;font-family:'JetBrains Mono',monospace;min-height:14px;transition:color 0.2s;}
+.cl-hint.ok{color:#22C55E;}
+.cl-hint.err{color:#ef4444;}
+
+/* Toggle rows */
+.cl-toggle{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s,background 0.15s,opacity 0.2s;user-select:none;}
+.cl-toggle.on{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.06);}
+.cl-toggle.disabled{opacity:0.3;pointer-events:none;}
+.cl-tog-left{display:flex;align-items:center;gap:12px;}
+
+.cl-tog-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.cl-tog-name{font-size:13px;font-weight:700;}
+.cl-tog-desc{font-size:11px;color:var(--dim);margin-top:2px;}
+.cl-pill{width:40px;height:22px;background:var(--border);border-radius:99px;position:relative;transition:background 0.2s;flex-shrink:0;}
+.cl-toggle.on .cl-pill{background:#F59E0B;}
+.cl-pill::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.cl-toggle.on .cl-pill::after{transform:translateX(18px);}
+
+/* Mode grid */
+.cl-mode-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin:20px 0 10px;}
+.cl-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cl-mode-card{background:rgba(255,255,255,0.03);border:1.5px solid var(--border);border-radius:12px;padding:18px 14px;cursor:pointer;transition:border-color 0.15s,background 0.15s;text-align:center;user-select:none;}
+.cl-mode-card:hover{border-color:rgba(245,158,11,0.4);}
+.cl-mode-card.active{border-color:rgba(245,158,11,0.6);background:rgba(245,158,11,0.08);}
+.cl-mode-icon{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 10px;transition:background 0.15s;}
+.cl-mode-card.active .cl-mode-icon{background:#F59E0B;}
+.cl-mode-name{font-size:13px;font-weight:800;margin-bottom:3px;}
+.cl-mode-desc{font-size:11px;color:var(--dim);}
+
+/* Start button */
+#cl-start{width:100%;padding:15px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;border:none;border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:800;letter-spacing:0.02em;cursor:pointer;transition:opacity 0.15s,transform 0.1s,box-shadow 0.15s;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 24px rgba(245,158,11,0.3);}
+#cl-start:hover:not(:disabled){opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 28px rgba(245,158,11,0.4);}
+#cl-start:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+#cl-stop{width:100%;padding:12px;background:transparent;color:#ef4444;border:1.5px solid #ef4444;border-radius:12px;font-family:'Inter',sans-serif;font-size:13px;font-weight:800;cursor:pointer;margin-top:10px;display:none;transition:background 0.15s,transform 0.1s;}
+#cl-stop:hover{background:rgba(239,68,68,0.08);transform:translateY(-1px);}
+
+/* Progress */
+#cl-progress{display:none;background:rgba(255,255,255,0.03);border:1.5px solid var(--border);border-radius:18px;padding:22px;margin-top:16px;animation:fadeUp 0.25s ease;}
+.cl-prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cl-prog-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.cl-spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:#F59E0B;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
+.cl-elapsed{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);}
+#cl-log{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.85;max-height:240px;overflow-y:auto;color:#7a8fa8;}
+#cl-log::-webkit-scrollbar{width:4px;}
+#cl-log::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.3);border-radius:2px;}
+.ll{padding:1px 0;}
+.ll.ok{color:#22C55E;}
+.ll.warn{color:#f0c419;}
+.ll.err{color:#ef4444;}
+.ll.sec{color:#F59E0B;font-weight:500;}
+.cl-live-stats{margin-top:12px;display:none;}
+.cl-live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.cl-live-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.cl-live-val{font-size:22px;font-weight:800;color:#F59E0B;font-family:'JetBrains Mono',monospace;}
+.cl-live-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);margin-top:3px;}
+.cl-pb-wrap{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:11px 14px;}
+.cl-pb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.cl-pb-label{font-size:11px;font-weight:700;color:var(--dim);}
+.cl-pb-pct{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#F59E0B;}
+.cl-pb-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.cl-pb-fill{height:100%;background:linear-gradient(90deg,#F59E0B,#D97706);border-radius:99px;transition:width 0.4s ease;width:0%;}
+.cl-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+.cl-stat-box{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.cl-stat-val{font-size:24px;font-weight:800;color:#F59E0B;font-family:'JetBrains Mono',monospace;}
+.cl-stat-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);margin-top:3px;}
+.cl-done{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:12px 16px;margin-top:14px;display:flex;align-items:center;gap:8px;font-weight:700;color:#22C55E;font-size:13px;}
+.cl-err{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:12px 16px;margin-top:14px;font-weight:700;color:#ef4444;font-size:13px;}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:998;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;animation:fadeUp 0.2s ease;}
+.modal{background:#0F0F1C;border:1px solid rgba(168,85,247,0.25);border-radius:20px;width:100%;max-width:400px;margin:20px;overflow:hidden;animation:fadeUp 0.2s ease;box-shadow:0 0 50px rgba(168,85,247,0.12);}
+.modal-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);}
+.modal-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.06);border:none;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.15s;}
+.modal-close:hover{background:rgba(255,255,255,0.12);color:#fff;}
+.modal-title{font-size:15px;font-weight:800;color:#fff;flex:1;}
+/* TOS Modal */
+.tos-modal{background:#0F0F1C;border:1px solid rgba(168,85,247,0.25);border-radius:20px;width:100%;max-width:520px;margin:20px;overflow:hidden;animation:fadeUp 0.2s ease;box-shadow:0 0 50px rgba(168,85,247,0.12);display:flex;flex-direction:column;max-height:85vh;}
+.tos-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.tos-icon{width:36px;height:36px;border-radius:9px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tos-icon svg{width:18px;height:18px;fill:none;stroke:#C084FC;stroke-width:2;}
+.tos-title{font-size:15px;font-weight:800;color:#fff;flex:1;}
+.tos-body{overflow-y:auto;padding:20px 18px;flex:1;}
+.tos-body::-webkit-scrollbar{width:4px;}
+.tos-body::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.3);border-radius:2px;}
+.tos-section{margin-bottom:18px;}
+.tos-section:last-child{margin-bottom:0;}
+.tos-section h3{font-size:13px;font-weight:800;color:#fff;margin-bottom:6px;}
+.tos-section p{font-size:12px;color:var(--mid);line-height:1.7;}
+.tos-foot{padding:14px 18px;border-top:1px solid var(--border);flex-shrink:0;}
+.tos-accept{width:100%;background:var(--grad);border:none;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;padding:11px;border-radius:9px;cursor:pointer;transition:opacity 0.15s;}
+.tos-accept:hover{opacity:0.85;}
+.btn-tos{background:transparent;border:none;color:var(--dim);font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;text-decoration:none;display:block;margin-bottom:9px;transition:color 0.2s;text-align:left;padding:0;}
+.btn-tos:hover{color:#fff;}
+/* Footer */
+footer{position:relative;z-index:1;border-top:1px solid rgba(168,85,247,0.1);background:rgba(8,11,20,0.8);}
+.footer-top{display:grid;grid-template-columns:1fr auto auto auto auto;gap:48px;padding:40px 32px 32px;align-items:start;}
+.f-brand-logo{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:12px;}
+.f-brand-logo img{width:28px;height:28px;border-radius:6px;object-fit:contain;}
+.f-brand-logo span{font-size:15px;font-weight:800;color:#fff;}
+.f-brand-desc{font-size:12px;color:var(--dim);line-height:1.7;max-width:200px;margin-bottom:16px;}
+.f-socials{display:flex;gap:7px;}
+.f-social{width:32px;height:32px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--dim);text-decoration:none;transition:all 0.2s;}
+.f-social:hover{background:rgba(168,85,247,0.12);border-color:var(--border-p);color:#fff;}
+.f-social svg{width:14px;height:14px;fill:currentColor;}
+.f-col-title{font-size:10px;font-weight:700;color:#C084FC;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;}
+.f-col a{display:block;font-size:13px;color:var(--dim);text-decoration:none;margin-bottom:9px;transition:color 0.2s;}
+.f-col a:hover{color:#fff;}
+.footer-bottom{border-top:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.f-status{display:flex;align-items:center;gap:7px;}
+.f-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 6px #22C55E;animation:pulse 2s infinite;}
+.f-status-text{font-size:12px;font-weight:600;color:#22C55E;}
+.f-copy{font-size:12px;color:var(--dim);}
+.crypto-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.crypto-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+.ticker-outer{width:180px;overflow:hidden;position:relative;}
+.ticker-outer::before{content:'';position:absolute;left:0;top:0;bottom:0;width:24px;background:linear-gradient(to right,rgba(8,11,20,1),transparent);z-index:2;pointer-events:none;}
+.ticker-outer::after{content:'';position:absolute;right:0;top:0;bottom:0;width:24px;background:linear-gradient(to left,rgba(8,11,20,1),transparent);z-index:2;pointer-events:none;}
+.ticker-track{display:flex;align-items:center;gap:14px;}
+.coin{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;}
+.coin-img{width:24px;height:24px;border-radius:50%;object-fit:contain;}
+.coin-name{font-size:8px;font-weight:600;color:var(--dim);letter-spacing:0.5px;}
+@media(max-width:700px){
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .f-brand{grid-column:1/-1;}
+  #cloner{padding:40px 20px 60px;}
+  .cl-mode-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-right">
+    <button class="btn-tutorial" id="btn-tutorial">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      How to Use
+    </button>
+    <a href="https://discord.gg/programs" target="_blank" class="btn-dc">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      Discord
+    </a>
+  </div>
+</nav>
+
+<section id="cloner">
+  <div class="cloner-header">
+    <div class="cloner-badge">✦ Free Tool</div>
+    <h2>Discord <em>Server Cloner</em></h2>
+    <p>Clone roles, channels &amp; emojis from any server instantly — no installs required.</p>
+  </div>
+
+  <div class="cloner-wrap">
+
+    <!-- Step 1: Config -->
+    <div class="cl-card">
+      <div class="cl-card-header">
+        <div class="cl-num">1</div>
+        <div>
+          <div class="cl-title">Configuration</div>
+          <div class="cl-desc">Enter your bot token and server IDs</div>
+        </div>
+      </div>
+
+      <div class="cl-field">
+        <div class="cl-input-wrap">
+          <input class="cl-input" id="cl-token" type="password" placeholder="Paste your bot token here" autocomplete="off" spellcheck="false">
+          <button class="cl-eye" id="cl-eye">👁</button>
+        </div>
+        <div class="cl-hint" id="cl-h-token">Get this from discord.com → how-to in "How To Use"</div>
+      </div>
+
+      <div class="cl-field">
+        <label class="cl-label">
+          <span style="font-size:16px;">⚡</span>
+            Targets Server ID</label>
+        <div class="cl-input-wrap">
+          <input class="cl-input" id="cl-source" type="text" placeholder="Server ID to clone FROM" maxlength="20" inputmode="numeric" spellcheck="false">
+        </div>
+        <div class="cl-hint" id="cl-h-source">Right-click server icon → Copy Server ID (requires Developer Mode)</div>
+      </div>
+
+      <div class="cl-field">
+        <label class="cl-label">
+          <span style="font-size:16px;">🎯</span>
+            Your Server ID</label>
+        <div class="cl-input-wrap">
+          <input class="cl-input" id="cl-dest" type="text" placeholder="Server ID to clone INTO" maxlength="20" inputmode="numeric" spellcheck="false">
+        </div>
+        <div class="cl-hint" id="cl-h-dest">⚠️ Existing channels &amp; roles will be overwritten</div>
+      </div>
+    </div>
+
+    <!-- Step 2: Options -->
+    <div class="cl-card">
+      <div class="cl-card-header">
+        <div class="cl-num">2</div>
+        <div>
+          <div class="cl-title">Clone Options</div>
+          <div class="cl-desc">Choose what gets copied across</div>
+        </div>
+      </div>
+
+<div class="cl-toggle on" id="cl-tog-roles">
+  <div class="cl-tog-left">
+    <span class="cl-tog-icon" style="font-size:18px;">🎭</span>
+    <div>
+      <div class="cl-tog-name">Clone Roles</div>
+      <div class="cl-tog-desc">Copies all roles with colors, permissions &amp; hoist settings</div>
+    </div>
+  </div>
+  <div class="cl-pill"></div>
+</div>
+
+      <div class="cl-toggle on" id="cl-tog-channels">
+        <div class="cl-tog-left">
+          <span class="cl-tog-icon" style="font-size:18px;">💬</span>
+          <div>
+            <div class="cl-tog-name">Clone Channels</div>
+            <div class="cl-tog-desc">Copies categories, text channels &amp; voice channels</div>
+          </div>
+        </div>
+        <div class="cl-pill"></div>
+      </div>
+
+      <div class="cl-toggle" id="cl-tog-emojis">
+        <div class="cl-tog-left">
+          <span class="cl-tog-icon" style="font-size:18px;">🎨</span>
+          <div>
+            <div class="cl-tog-name">Clone Emojis</div>
+            <div class="cl-tog-desc">Copies all custom emoji from source server</div>
+          </div>
+        </div>
+        <div class="cl-pill"></div>
+      </div>
+
+      <div class="cl-mode-label">Cloning Mode</div>
+      <div class="cl-mode-grid">
+        <div class="cl-mode-card active" id="cl-mode-structure">
+          <div class="cl-mode-icon">🏠</div>
+          <div class="cl-mode-name">Structure</div>
+          <div class="cl-mode-desc">Roles, Channels &amp; Categories</div>
+        </div>
+        <div class="cl-mode-card" id="cl-mode-emojis">
+          <div class="cl-mode-icon">🖼️</div>
+          <div class="cl-mode-name">Emojis</div>
+          <div class="cl-mode-desc">Emoji Pack Only</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Start -->
+    <div class="cl-card">
+      <button id="cl-start" disabled>
+        <span id="cl-btn-text">Fill in configuration above to begin</span>
+      </button>
+      <button id="cl-stop">⏹ Stop Cloning</button>
+    </div>
+
+    <!-- Progress -->
+    <div id="cl-progress">
+      <div class="cl-prog-header">
+        <div class="cl-prog-title">
+          <div class="cl-spinner" id="cl-spinner"></div>
+          <span id="cl-prog-title">Cloning in progress...</span>
+        </div>
+        <span class="cl-elapsed" id="cl-elapsed"></span>
+      </div>
+      <div id="cl-log"></div>
+      <div class="cl-live-stats" id="cl-live-stats">
+        <div class="cl-live-grid">
+          <div class="cl-live-stat"><div class="cl-live-val" id="cl-ls-roles">0</div><div class="cl-live-lbl">Roles</div></div>
+          <div class="cl-live-stat"><div class="cl-live-val" id="cl-ls-channels">0</div><div class="cl-live-lbl">Channels</div></div>
+          <div class="cl-live-stat"><div class="cl-live-val" id="cl-ls-emojis">0</div><div class="cl-live-lbl">Emojis</div></div>
+        </div>
+        <div class="cl-pb-wrap">
+          <div class="cl-pb-top">
+            <span class="cl-pb-label" id="cl-pb-label">Cloning...</span>
+            <span class="cl-pb-pct" id="cl-pb-pct">0%</span>
+          </div>
+          <div class="cl-pb-track"><div class="cl-pb-fill" id="cl-pb-fill"></div></div>
+        </div>
+      </div>
+      <div id="cl-result"></div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+// Eye toggle
+document.getElementById('cl-eye').addEventListener('click', () => {
+  const inp = document.getElementById('cl-token');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+
+// Toggle rows
+document.querySelectorAll('.cl-toggle:not(.disabled)').forEach(row => {
+  row.addEventListener('click', () => { if (!row.classList.contains('disabled')) row.classList.toggle('on'); });
+});
+
+// Mode switching
+let clMode = 'structure';
+let savedRoles = true, savedChannels = true;
+const modeStructure = document.getElementById('cl-mode-structure');
+const modeEmojis    = document.getElementById('cl-mode-emojis');
+const togRoles      = document.getElementById('cl-tog-roles');
+const togChannels   = document.getElementById('cl-tog-channels');
+const togEmojis     = document.getElementById('cl-tog-emojis');
+
+function setCloneMode(mode) {
+  clMode = mode;
+  modeStructure.classList.toggle('active', mode === 'structure');
+  modeEmojis.classList.toggle('active',    mode === 'emojis');
+  if (mode === 'structure') {
+    togRoles.classList.remove('disabled'); togChannels.classList.remove('disabled');
+    togEmojis.classList.add('disabled');   togEmojis.classList.remove('on');
+    if (savedRoles)    togRoles.classList.add('on');    else togRoles.classList.remove('on');
+    if (savedChannels) togChannels.classList.add('on'); else togChannels.classList.remove('on');
+  } else {
+    savedRoles    = togRoles.classList.contains('on');
+    savedChannels = togChannels.classList.contains('on');
+    togRoles.classList.add('disabled');    togRoles.classList.remove('on');
+    togChannels.classList.add('disabled'); togChannels.classList.remove('on');
+    togEmojis.classList.remove('disabled'); togEmojis.classList.add('on');
+  }
+}
+modeStructure.addEventListener('click', () => setCloneMode('structure'));
+modeEmojis.addEventListener('click',    () => setCloneMode('emojis'));
+setCloneMode('structure');
+
+// Validation
+const fToken  = document.getElementById('cl-token');
+const fSource = document.getElementById('cl-source');
+const fDest   = document.getElementById('cl-dest');
+const startBtn = document.getElementById('cl-start');
+const btnText  = document.getElementById('cl-btn-text');
+const isSnowflake = v => /^\d{17,20}$/.test(v.trim());
+
+function setField(inp, hint, state, msg) {
+  inp.className  = 'cl-input' + (state ? ' ' + state : '');
+  hint.className = 'cl-hint'  + (state ? ' ' + state : '');
+  hint.textContent = msg;
+}
+
+function validate() {
+  const tok = fToken.value.trim();
+  const src = fSource.value.trim();
+  const dst = fDest.value.trim();
+  const hTok = document.getElementById('cl-h-token');
+  const hSrc = document.getElementById('cl-h-source');
+  const hDst = document.getElementById('cl-h-dest');
+
+  if (!tok)              setField(fToken, hTok, '', 'Get this from discord.com/developers → Your App → Bot → Reset Token');
+  else if (tok.length<50) setField(fToken, hTok, 'err', '✗ Token looks too short');
+  else                    setField(fToken, hTok, 'ok',  '✓ Token format looks good');
+
+  if (!src)                  setField(fSource, hSrc, '', 'Right-click server icon → Copy Server ID (requires Developer Mode)');
+  else if (!isSnowflake(src)) setField(fSource, hSrc, 'err', '✗ Must be a 17–20 digit server ID');
+  else                       setField(fSource, hSrc, 'ok',  '✓ Valid server ID');
+
+  if (!dst)                  setField(fDest, hDst, '', '⚠️ Existing channels & roles will be overwritten');
+  else if (!isSnowflake(dst)) setField(fDest, hDst, 'err', '✗ Must be a 17–20 digit server ID');
+  else if (dst === src)       setField(fDest, hDst, 'err', '✗ Cannot be the same as source');
+  else                       setField(fDest, hDst, 'ok',  '✓ Valid server ID');
+
+  const ready = tok.length >= 50 && isSnowflake(src) && isSnowflake(dst) && src !== dst;
+  startBtn.disabled = !ready;
+  btnText.textContent = ready ? '🔁 Start Cloning' : 'Fill in configuration above to begin';
+}
+[fToken, fSource, fDest].forEach(el => el.addEventListener('input', validate));
+
+// Live stats state
+let liveStats = {roles:0,channels:0,emojis:0};
+let totals    = {roles:0,cats:0,channels:0,emojis:0};
+let completed = 0;
+let activeES  = null;
+
+function totalItems() { return totals.roles + totals.cats + totals.channels + totals.emojis || 1; }
+
+function updateLive() {
+  document.getElementById('cl-ls-roles').textContent    = liveStats.roles;
+  document.getElementById('cl-ls-channels').textContent = liveStats.channels;
+  document.getElementById('cl-ls-emojis').textContent   = liveStats.emojis;
+  const pct = Math.min(Math.round((completed / totalItems()) * 100), 99);
+  document.getElementById('cl-pb-fill').style.width = pct + '%';
+  document.getElementById('cl-pb-pct').textContent  = pct + '%';
+}
+
+function parseLive(msg) {
+  if (msg.startsWith('__TOTAL_ROLES__:'))    { totals.roles    = parseInt(msg.split(':')[1])||0; return; }
+  if (msg.startsWith('__TOTAL_CATS__:'))     { totals.cats     = parseInt(msg.split(':')[1])||0; return; }
+  if (msg.startsWith('__TOTAL_CHANNELS__:')) { totals.channels = parseInt(msg.split(':')[1])||0; return; }
+  if (msg.startsWith('__TOTAL_EMOJIS__:'))   { totals.emojis   = parseInt(msg.split(':')[1])||0; return; }
+
+  // Roles: "✅ Role: rolename"
+  if (msg.includes('✅') && msg.includes('Role:'))    { liveStats.roles++;    completed++; }
+  // Channels: "💬 Text: #name" / "🔊 Voice: name" / "📄 Channel: name"
+  if (msg.includes('💬 Text:') || msg.includes('🔊 Voice:') || msg.includes('📄 Channel:')) { liveStats.channels++; completed++; }
+  // Categories: "📂 Category: name"
+  if (msg.includes('📂 Category:')) { liveStats.channels++; completed++; }
+  // Emojis: "✅ Emoji: :name:"
+  if (msg.includes('✅') && msg.includes('Emoji:'))   { liveStats.emojis++;   completed++; }
+
+  const lbl = document.getElementById('cl-pb-label');
+  if (msg.includes('Deleting') && msg.includes('roles'))    lbl.textContent = 'Deleting old roles...';
+  if (msg.includes('Deleting') && msg.includes('channels')) lbl.textContent = 'Deleting old channels...';
+  if (msg.includes('Creating') && msg.includes('roles'))    lbl.textContent = 'Cloning roles...';
+  if (msg.includes('Creating') && msg.includes('categories')) lbl.textContent = 'Cloning categories...';
+  if (msg.includes('Creating') && msg.includes('channels')) lbl.textContent = 'Cloning channels...';
+  if (msg.includes('Cloning emojis'))                       lbl.textContent = 'Cloning emojis...';
+  if (msg.includes('Clone complete')) {
+    completed = totalItems();
+    lbl.textContent = 'Done!';
+    document.getElementById('cl-pb-fill').style.width = '100%';
+    document.getElementById('cl-pb-pct').textContent  = '100%';
+  }
+  updateLive();
+}
+
+function appendLog(msg, type) {
+  const lb = document.getElementById('cl-log');
+  const d  = document.createElement('div');
+  d.className = 'll';
+  if (type)                    d.classList.add(type);
+  else if (msg.includes('✅')) d.classList.add('ok');
+  else if (msg.includes('⚠️')) d.classList.add('warn');
+  else if (msg.includes('❌')) d.classList.add('err');
+  else if (/^[📋📁💬🔊😀⚙️🎭]/u.test(msg)) d.classList.add('sec');
+  d.textContent = msg;
+  lb.appendChild(d);
+  lb.scrollTop = lb.scrollHeight;
+}
+
+function finish(ok, stats, took) {
+  clearInterval(timerInterval);
+  document.getElementById('cl-spinner').style.display = 'none';
+  document.getElementById('cl-elapsed').textContent = (took || ((Date.now()-startMs)/1000).toFixed(1)) + 's';
+  const result = document.getElementById('cl-result');
+  if (ok && stats) {
+    document.getElementById('cl-prog-title').textContent = '✅ Clone Complete!';
+    // Update the live counters to final values and keep only one stats display
+    document.getElementById('cl-ls-roles').textContent    = stats.roles    ?? liveStats.roles;
+    document.getElementById('cl-ls-channels').textContent = stats.channels ?? liveStats.channels;
+    document.getElementById('cl-ls-emojis').textContent   = stats.emojis   ?? liveStats.emojis;
+    result.innerHTML = `<div class="cl-done">🎉 Done in ${took}s — destination server is ready!</div>`;
+  } else {
+    document.getElementById('cl-prog-title').textContent = '❌ Clone Failed';
+    document.getElementById('cl-live-stats').style.display = 'none';
+    result.innerHTML = '<div class="cl-err">Clone failed — check the log above for details.</div>';
+  }
+  startBtn.disabled = false;
+  btnText.textContent = '🔁 Start Cloning';
+  document.getElementById('cl-stop').style.display = 'none';
+}
+
+let timerInterval, startMs, activeJobId = null;
+
+startBtn.addEventListener('click', async () => {
+  const token    = fToken.value.trim();
+  const sourceId = fSource.value.trim();
+  const destId   = fDest.value.trim();
+  const roles    = clMode === 'structure' && togRoles.classList.contains('on');
+  const channels = clMode === 'structure' && togChannels.classList.contains('on');
+  const emojis   = togEmojis.classList.contains('on');
+
+  startBtn.disabled = true;
+  btnText.textContent = '⏳ Cloning in progress...';
+  document.getElementById('cl-stop').style.display = 'block';
+
+  const progCard = document.getElementById('cl-progress');
+  const logBox   = document.getElementById('cl-log');
+  const result   = document.getElementById('cl-result');
+
+  progCard.style.display = 'block';
+  document.getElementById('cl-live-stats').style.display = 'block';
+  document.getElementById('cl-spinner').style.display = 'block';
+  document.getElementById('cl-prog-title').textContent = 'Cloning in progress...';
+  liveStats = {roles:0,channels:0,emojis:0};
+  totals    = {roles:0,cats:0,channels:0,emojis:0};
+  completed = 0;
+  updateLive();
+  logBox.innerHTML = '';
+  result.innerHTML = '';
+  progCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  startMs = Date.now();
+  timerInterval = setInterval(() => {
+    document.getElementById('cl-elapsed').textContent = ((Date.now()-startMs)/1000).toFixed(0) + 's';
+  }, 500);
+
+  try {
+    const res = await fetch('/api/clone', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, sourceId, targetId: destId, options: { roles, channels, emojis } })
+    });
+    if (!res.ok) { const e = await res.json().catch(()=>({error:res.statusText})); throw new Error(e.error||'Server error'); }
+    const { jobId, error } = await res.json();
+    if (error) throw new Error(error);
+    activeJobId = jobId;
+
+    activeES = new EventSource(`/api/clone/${jobId}/stream`);
+    activeES.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.type === 'log' && d.message) { parseLive(d.message); if (!d.message.startsWith('__')) appendLog(d.message); }
+      if (d.type === 'done')  { activeES.close(); finish(true,  d.stats, ((Date.now()-startMs)/1000).toFixed(1)); }
+      if (d.type === 'error') { activeES.close(); appendLog('❌ ' + d.message, 'err'); finish(false); }
+    };
+    activeES.onerror = () => { activeES.close(); appendLog('❌ Lost connection to server', 'err'); finish(false); };
+  } catch (err) {
+    appendLog('❌ ' + err.message, 'err');
+    finish(false);
+  }
+});
+
+// Stop button
+document.getElementById('cl-stop').addEventListener('click', async () => {
+  // Tell the server to cancel immediately
+  if (activeJobId) {
+    try { await fetch(`/api/clone/${activeJobId}`, { method: 'DELETE' }); } catch (_) {}
+    activeJobId = null;
+  }
+  if (activeES) { activeES.close(); activeES = null; }
+  clearInterval(timerInterval);
+  document.getElementById('cl-spinner').style.display = 'none';
+  document.getElementById('cl-prog-title').textContent = '⏹ Cloning Stopped';
+  document.getElementById('cl-result').innerHTML = '<div class="cl-err">⏹ Clone was manually stopped.</div>';
+  document.getElementById('cl-stop').style.display = 'none';
+  startBtn.disabled = false;
+  btnText.textContent = '🔁 Start Cloning';
+});
+</script>
+
+<!-- Tutorial Modal -->
+<div class="tut-overlay" id="tut-overlay">
+  <div class="tut-modal">
+    <div class="tut-head">
+      <div class="tut-head-left">
+        <div class="tut-head-icon">📖</div>
+        <div>
+          <h3>How to Use the Cloner</h3>
+          <p>3 simple steps to clone a server</p>
+        </div>
+      </div>
+      <button class="tut-close" id="tut-close">✕</button>
+    </div>
+    <div class="tut-body">
+      <div class="tut-step">
+        <div class="tut-step-num">1</div>
+        <div class="tut-step-body">
+          <h4>Get your Account Token</h4>
+          <p>Go to <code>discord.com</code> on PC or Web, Open Inspect Element <code>F12</code> → <strong>Application</strong> → <strong>Local Storage</strong> → <strong>discord.com</strong> → Search <code>token</code> → Click <strong>Toggle device toolbar</strong>. <a href="https://www.youtube.com/watch?v=e-K0dTdigbU" target="_blank" style="color:#C084FC;text-decoration:underline;font-weight:700;">Watch Video</a> for help</p>
+        </div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-step-num">2</div>
+        <div class="tut-step-body">
+          <h4>Find your Server IDs</h4>
+          <p>Enable <strong>Developer Mode</strong> in Discord (<em>Settings → Advanced → Developer Mode</em>), then right-click any server icon and choose <strong>Copy Server ID</strong>. You need the <em>Targets Server</em> (server to copy from) and <em>Your Server</em> (server to copy into).</p>
+        </div>
+      </div>
+      <div class="tut-quick-help">
+        <div class="tut-qh-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          QUICK HELP
+        </div>
+        <div class="tut-qh-row">
+          <span class="tut-qh-icon">⚡</span>
+          <span><strong>TARGETS Server</strong> = Server to copy (you must be a member)</span>
+        </div>
+        <div class="tut-qh-row">
+          <span class="tut-qh-icon">🎯</span>
+          <span><strong>YOUR Server</strong> = Server receiving the copy <strong style="color:#60a5fa;">(you must be ADMIN)</strong></span>
+        </div>
+        <div class="tut-qh-tip">
+          <span>💡</span>
+          <span>Tip: Create a new empty server as destination!</span>
+        </div>
+      </div>
+
+    </div>
+    <div class="tut-foot">
+      <button class="tut-foot-btn" id="tut-got-it">Got it — let's clone!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const overlay = document.getElementById('tut-overlay');
+document.getElementById('btn-tutorial').addEventListener('click', () => overlay.classList.add('open'));
+document.getElementById('tut-close').addEventListener('click',   () => overlay.classList.remove('open'));
+document.getElementById('tut-got-it').addEventListener('click',  () => overlay.classList.remove('open'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+</script>
+
+</body>
+</html>
